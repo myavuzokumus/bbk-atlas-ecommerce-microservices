@@ -1,0 +1,23 @@
+# Build outputs
+build/
+.dart_tool/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+README.md
+
+# Test
+test/
+coverage/
+
+# Misc
+*.log
+.DS_Store

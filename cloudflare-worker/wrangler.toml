@@ -1,0 +1,11 @@
+name = "atlas-failover-worker"
+account_id = "b9af6cd8da9beadb5b8aea13b21d9189"
+compatibility_date = "2024-10-01"
+
+[[routes]]
+pattern = "atlas.sc-riber.com/*"
+zone_name = "sc-riber.com"
+
+[site]
+bucket = "../frontend/failover-web/build/web"
+entry-point = "src"

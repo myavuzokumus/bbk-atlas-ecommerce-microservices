@@ -1,0 +1,405 @@
+services:
+  # Reverse Proxy & Load Balancer - Tüm servisleri yönlendirir
+  atlas-traefik:
+    image: traefik:latest
+    container_name: atlas-traefik
+    command:
+      - "--api.insecure=true" # Dashboard'u aktif et
+      - "--providers.docker=true" # Docker container'larını otomatik keşfet
+      - "--providers.docker.exposedbydefault=false" # Sadece label'lı servisleri expose et
+      - "--entrypoints.web.address=:80" # HTTP giriş noktası
+      - "--entrypoints.websecure.address=:443" # HTTPS giriş noktası
+      - "--metrics.prometheus=true" # Prometheus metrikleri aktif
+      - "--log.level=DEBUG" # Debug log seviyesi
+    ports:
+      - "80:80" # HTTP portu
+      - "443:443" # HTTPS portu
+      - "${TRAEFIK_DASHBOARD_PORT}:8080" # Dashboard portu
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro # Docker API erişimi
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M # Gerçek kullanım: ~21MB + buffer
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.25'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.traefik-dashboard.priority=100"
+      - "traefik.http.routers.traefik-dashboard.rule=Host(`traefik-atlas.sc-riber.com`)"
+      - "traefik.http.services.traefik-dashboard.loadbalancer.server.port=8080"
+
+  # Message Queue - Servisler arası event-driven iletişim
+  atlas-rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: atlas-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME} # Admin kullanıcı adı
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD} # Admin şifresi
+      RABBITMQ_CONFIG_FILE: /etc/rabbitmq/rabbitmq.conf # Config dosyası yolu
+    ports:
+      - "5672:5672" # AMQP protokol portu
+      - "15672:15672" # Management UI portu
+      - "15692:15692" # Prometheus metrics portu
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq # Queue verileri
+      - ./infrastructure/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro # RabbitMQ ayarları
+      - ./infrastructure/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro # Queue tanımları
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M # Gerçek kullanım: ~118MB + buffer
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.5'
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "ping" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s # Management UI için daha fazla süre
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.rabbitmq.rule=Host(`rabbitmq-atlas.sc-riber.com`)"
+      - "traefik.http.routers.rabbitmq.priority=90"
+      - "traefik.http.services.rabbitmq.loadbalancer.server.port=15672"
+
+  # Multi-model Database - NoSQL veritabanı (ürün stok bilgileri için)
+  atlas-couchbase:
+    image: couchbase:community-7.6.2
+    container_name: atlas-couchbase
+    environment:
+      - CLUSTER_NAME=atlas-cluster
+      - COUCHBASE_ADMINISTRATOR_USERNAME=${COUCHBASE_USERNAME}
+      - COUCHBASE_ADMINISTRATOR_PASSWORD=${COUCHBASE_PASSWORD}
+      - COUCHBASE_HOST=localhost
+      - COUCHBASE_USERNAME=${COUCHBASE_USERNAME}
+      - COUCHBASE_PASSWORD=${COUCHBASE_PASSWORD}
+    ports:
+      - "8091-8096:8091-8096" # Web UI ve API portları
+      - "11210:11210" # Data service portu
+    volumes:
+      - couchbase_data:/opt/couchbase/var # Veritabanı dosyaları
+      - ./infrastructure/couchbase/entrypoint-wrapper.sh:/entrypoint-wrapper.sh:ro # Otomatik init script
+    networks:
+      - atlas-network
+    entrypoint: [ "/bin/bash", "/entrypoint-wrapper.sh" ] # Cluster'ı otomatik başlat
+    deploy:
+      resources:
+        limits:
+          memory: 1.5G # Gerçek kullanım: ~658MB + buffer
+          cpus: '2.0'
+        reservations:
+          memory: 1G
+          cpus: '1.0'
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8091/pools" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s # İlk init için daha fazla süre
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.couchbase.rule=Host(`couchbase-atlas.sc-riber.com`)"
+      - "traefik.http.routers.couchbase.priority=80"
+      - "traefik.http.services.couchbase.loadbalancer.server.port=8091"
+
+  # User Service
+  atlas-user-service:
+    image: ghcr.io/${GITHUB_REPOSITORY}/user-service:latest
+    build: ./services/user-service
+    environment:
+      - COUCHBASE_HOST=couchbase://atlas-couchbase # Couchbase bağlantı adresi
+      - COUCHBASE_BUCKET=atlas_users # User Service için ayrı bucket
+      - COUCHBASE_USERNAME=admin
+      - COUCHBASE_PASSWORD=admin123
+      - RABBITMQ_URL=amqp://atlas:atlas123@atlas-rabbitmq:5672/ # RabbitMQ bağlantı URL'i
+      - SERVICE_PORT=8001 # Servis portu
+    depends_on:
+      - atlas-couchbase
+      - atlas-rabbitmq
+    networks:
+      - atlas-network
+    restart: unless-stopped # Otomatik restart policy
+    deploy:
+      resources:
+        limits:
+          memory: 384M # Gerçek kullanım: ~46MB + buffer
+          cpus: '1.0'
+        reservations:
+          memory: 192M
+          cpus: '0.5'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.user-service.rule=PathPrefix(`/api/users`)"
+      - "traefik.http.routers.user-service.priority=50"
+      - "traefik.http.services.user-service.loadbalancer.server.port=8001"
+      - "traefik.http.services.user-service.loadbalancer.healthcheck.path=/health"
+      - "traefik.http.services.user-service.loadbalancer.healthcheck.interval=10s"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Catalog Service - Ürün kataloğu ve stok yönetimi (RabbitMQ'dan cart_events dinler)
+  atlas-catalog-service:
+    image: ghcr.io/${GITHUB_REPOSITORY}/catalog-service:latest
+    build: ./services/catalog-service
+    environment:
+      - COUCHBASE_HOST=couchbase://atlas-couchbase # Couchbase bağlantı adresi
+      - COUCHBASE_BUCKET=atlas_catalog # Catalog Service için ayrı bucket
+      - COUCHBASE_USERNAME=admin
+      - COUCHBASE_PASSWORD=admin123
+      - RABBITMQ_URL=amqp://atlas:atlas123@atlas-rabbitmq:5672/ # RabbitMQ bağlantı URL'i
+      - SERVICE_PORT=8002 # Servis portu
+    depends_on:
+      - atlas-couchbase
+      - atlas-rabbitmq
+    networks:
+      - atlas-network
+    restart: unless-stopped # Otomatik restart policy
+    deploy:
+      resources:
+        limits:
+          memory: 384M # Gerçek kullanım: ~46MB + buffer
+          cpus: '1.0'
+        reservations:
+          memory: 192M
+          cpus: '0.5'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.catalog-service.rule=PathPrefix(`/api/catalog`)"
+      - "traefik.http.routers.catalog-service.priority=50"
+      - "traefik.http.services.catalog-service.loadbalancer.server.port=8002"
+      - "traefik.http.services.catalog-service.loadbalancer.healthcheck.path=/health"
+      - "traefik.http.services.catalog-service.loadbalancer.healthcheck.interval=10s"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8002/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Payment Service - Ödeme işlemleri (şu an süs olarak duruyor)
+  atlas-payment-service:
+    image: ghcr.io/${GITHUB_REPOSITORY}/payment-service:latest
+    build: ./services/payment-service
+    environment:
+      - COUCHBASE_HOST=couchbase://atlas-couchbase # Couchbase bağlantı adresi
+      - COUCHBASE_BUCKET=atlas_payments # Payment Service için ayrı bucket
+      - COUCHBASE_USERNAME=admin
+      - COUCHBASE_PASSWORD=admin123
+      - RABBITMQ_URL=amqp://atlas:atlas123@atlas-rabbitmq:5672/ # RabbitMQ bağlantı URL'i
+      - SERVICE_PORT=8003 # Servis portu
+    depends_on:
+      - atlas-couchbase
+      - atlas-rabbitmq
+    networks:
+      - atlas-network
+    restart: unless-stopped # Otomatik restart policy
+    deploy:
+      resources:
+        limits:
+          memory: 384M # Gerçek kullanım: ~36MB + buffer
+          cpus: '1.0'
+        reservations:
+          memory: 192M
+          cpus: '0.5'
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.payment-service.rule=PathPrefix(`/api/payments`)"
+      - "traefik.http.routers.payment-service.priority=50"
+      - "traefik.http.services.payment-service.loadbalancer.server.port=8003"
+      - "traefik.http.services.payment-service.loadbalancer.healthcheck.path=/health"
+      - "traefik.http.services.payment-service.loadbalancer.healthcheck.interval=10s"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8003/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # GraphQL API Gateway - Tüm servisleri birleştiren GraphQL endpoint
+  atlas-api-gateway:
+    image: ghcr.io/${GITHUB_REPOSITORY}/api-gateway:latest
+    build: ./services/api-gateway
+    environment:
+      - USER_SERVICE_URL=http://atlas-user-service:8001 # User service adresi
+      - CATALOG_SERVICE_URL=http://atlas-catalog-service:8002 # Catalog service adresi
+      - PAYMENT_SERVICE_URL=http://atlas-payment-service:8003 # Payment service adresi
+      - SERVICE_PORT=8000 # Servis portu
+    depends_on:
+      - atlas-user-service
+      - atlas-catalog-service
+      - atlas-payment-service
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M # Gerçek kullanım: ~53MB + buffer (GraphQL schema için)
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.5'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.api-gateway.rule=(Host(`localhost`) || Host(`atlas.sc-riber.com`)) && (PathPrefix(`/graphql`) || PathPrefix(`/health`))"
+      - "traefik.http.routers.api-gateway.priority=20"
+      - "traefik.http.services.api-gateway.loadbalancer.server.port=8000"
+
+  # Flutter Web Frontend - Kullanıcı arayüzü
+  atlas-flutter-frontend:
+    image: ghcr.io/${GITHUB_REPOSITORY}/flutter-frontend:latest
+    build: ./frontend/flutter-web
+    container_name: atlas-flutter-frontend
+    depends_on:
+      - atlas-api-gateway
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 256M # Gerçek kullanım: ~14MB + buffer (statik dosyalar)
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.25'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.flutter-frontend.rule=Host(`localhost`) || Host(`atlas.sc-riber.com`)"
+      - "traefik.http.routers.flutter-frontend.priority=1" # En düşük öncelik (catch-all)
+      - "traefik.http.services.flutter-frontend.loadbalancer.server.port=80"
+    healthcheck:
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost/" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Monitoring - VictoriaMetrics - Prometheus uyumlu metrik depolama
+  atlas-victoria-metrics:
+    image: victoriametrics/victoria-metrics:latest
+    container_name: atlas-victoria-metrics
+    command:
+      - "--storageDataPath=/victoria-metrics-data" # Veri depolama yolu
+      - "--httpListenAddr=:8428" # HTTP dinleme adresi
+      - "--retentionPeriod=1" # Veri saklama süresi (1 ay)
+      - "--promscrape.config=/etc/prometheus/prometheus.yml" # Scrape config dosyası
+    ports:
+      - "8428:8428" # VictoriaMetrics API portu
+    volumes:
+      - victoria_data:/victoria-metrics-data # Metrik verileri
+      - ./infrastructure/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro # Scrape config
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M # Gerçek kullanım: ~69MB + buffer (metrik depolama)
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.5'
+    depends_on:
+      - atlas-traefik
+      - atlas-rabbitmq
+
+  # Monitoring - Grafana - Metrik görselleştirme dashboard'u
+  atlas-grafana:
+    image: grafana/grafana:latest
+    container_name: atlas-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin # Admin kullanıcı adı
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD} # Admin şifresi (.env'den)
+      - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/monitoring/ # Root URL
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true # /monitoring path'inden servis et
+      - GF_AUTH_ANONYMOUS_ENABLED=false # Anonim erişimi kapat
+    ports:
+      - "3000:3000" # Grafana web UI portu
+    volumes:
+      - grafana_data:/var/lib/grafana # Dashboard ve ayarlar
+      - ./infrastructure/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards # Dashboard tanımları
+      - ./infrastructure/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources # Datasource tanımları
+    depends_on:
+      - atlas-victoria-metrics
+    networks:
+      - atlas-network
+    deploy:
+      resources:
+        limits:
+          memory: 512M # Gerçek kullanım: ~86MB + buffer (dashboard rendering)
+          cpus: '1.0'
+        reservations:
+          memory: 256M
+          cpus: '0.5'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.priority=70"
+      - "traefik.http.routers.grafana.rule=Host(`atlas.sc-riber.com`) && PathPrefix(`/monitoring`)"
+      - "traefik.http.routers.grafana.middlewares=grafana-stripprefix"
+      - "traefik.http.middlewares.grafana-stripprefix.stripprefix.prefixes=/monitoring" # /monitoring prefix'ini kaldır
+      - "traefik.http.services.grafana.loadbalancer.server.port=3000"
+
+  # Cloudflare Tunnel - Production için public erişim (localhost'ta gerekli değil)
+  atlas-cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: atlas-cloudflared
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN} # Tunnel token ile çalıştır
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN} # Cloudflare tunnel token (.env'den)
+    networks:
+      - atlas-network
+    restart: unless-stopped # Hata durumunda otomatik yeniden başlat
+    depends_on:
+      - atlas-traefik
+      - atlas-api-gateway
+      - atlas-flutter-frontend
+      - atlas-grafana
+    deploy:
+      resources:
+        limits:
+          memory: 256M # Gerçek kullanım: ~20MB + buffer
+          cpus: '0.5'
+        reservations:
+          memory: 128M
+          cpus: '0.25'
+    healthcheck:
+      test: [ "CMD", "cloudflared", "tunnel", "info" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s # İlk başlatmada 10 saniye bekle
+
+networks:
+  atlas-network:
+    driver: bridge
+
+volumes:
+  couchbase_data:
+  rabbitmq_data:
+  victoria_data:
+  grafana_data:
