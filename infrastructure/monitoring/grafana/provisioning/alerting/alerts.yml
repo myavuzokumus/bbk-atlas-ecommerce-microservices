@@ -1,0 +1,124 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: atlas-alerts
+    folder: Atlas Monitoring
+    interval: 1m
+    rules:
+      - uid: service-down-alert
+        title: Service Down Alert
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoria-metrics
+            model:
+              expr: up{job=~"user-service|payment-service|catalog-service|api-gateway"} == 0
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          description: 'Service {{ $labels.job }} is down!'
+          summary: 'Critical: Service unavailable'
+        labels:
+          severity: critical
+          team: backend
+
+      - uid: high-error-rate-alert
+        title: High Error Rate Alert
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoria-metrics
+            model:
+              expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.1
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: 'High error rate detected on {{ $labels.job }}: {{ $value }} errors/sec'
+          summary: 'Warning: Increased error rate'
+        labels:
+          severity: warning
+          team: backend
+
+      - uid: traefik-high-latency
+        title: Traefik High Latency Alert
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoria-metrics
+            model:
+              expr: histogram_quantile(0.95, rate(traefik_service_request_duration_seconds_bucket[5m])) > 2
+              refId: A
+        noDataState: NoData
+        execErrState: Alerting
+        for: 5m
+        annotations:
+          description: 'Traefik service {{ $labels.service }} has high latency: {{ $value }}s (p95)'
+          summary: 'Warning: High response time detected'
+        labels:
+          severity: warning
+          team: infrastructure
+
+      - uid: rabbitmq-queue-buildup
+        title: RabbitMQ Queue Buildup Alert
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoria-metrics
+            model:
+              expr: rabbitmq_queue_messages > 1000
+              refId: A
+        noDataState: OK
+        execErrState: OK
+        for: 10m
+        annotations:
+          description: 'RabbitMQ queue {{ $labels.queue }} has {{ $value }} messages'
+          summary: 'Warning: Queue buildup detected'
+        labels:
+          severity: warning
+          team: backend
+
+      - uid: payment-service-down
+        title: Payment Service Critical Alert
+        condition: A
+        data:
+          - refId: A
+            queryType: ''
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: victoria-metrics
+            model:
+              expr: up{job="payment-service"} == 0
+              refId: A
+        noDataState: Alerting
+        execErrState: Alerting
+        for: 1m
+        annotations:
+          description: 'Payment Service is DOWN! Immediate action required.'
+          summary: 'CRITICAL: Payment Service unavailable'
+        labels:
+          severity: critical
+          team: backend
+          priority: high
+

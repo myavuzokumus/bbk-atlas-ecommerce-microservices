@@ -338,12 +338,21 @@ services:
       - GF_SERVER_ROOT_URL=%(protocol)s://%(domain)s/monitoring/ # Root URL
       - GF_SERVER_SERVE_FROM_SUB_PATH=true # /monitoring path'inden servis et
       - GF_AUTH_ANONYMOUS_ENABLED=false # Anonim erişimi kapat
+      # SMTP / Email ayarları (Zoho Mail)
+      - GF_SMTP_ENABLED=true
+      - GF_SMTP_HOST=${SMTP_HOST}
+      - GF_SMTP_USER=${SMTP_USER}
+      - GF_SMTP_PASSWORD=${SMTP_PASSWORD}
+      - GF_SMTP_FROM_ADDRESS=${SMTP_USER}
+      - GF_SMTP_FROM_NAME=Atlas Monitoring
+      - GF_SMTP_SKIP_VERIFY=false
     ports:
       - "3000:3000" # Grafana web UI portu
     volumes:
       - grafana_data:/var/lib/grafana # Dashboard ve ayarlar
       - ./infrastructure/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards # Dashboard tanımları
       - ./infrastructure/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources # Datasource tanımları
+      - ./infrastructure/monitoring/grafana/provisioning/alerting:/etc/grafana/provisioning/alerting # Alert kuralları
     depends_on:
       - atlas-victoria-metrics
     networks:
