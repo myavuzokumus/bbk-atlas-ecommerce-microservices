@@ -535,3 +535,10 @@ local-config/
 personal-notes/
 scratch/
 experiments/
+
+# Documentation (private/development docs)
+docs/*
+!docs/presentation/
+docs/presentation/*
+!docs/presentation/diagrams/
+!docs/presentation/screenshots/
