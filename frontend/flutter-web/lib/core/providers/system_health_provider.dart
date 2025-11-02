@@ -43,7 +43,7 @@ class SystemHealth extends _$SystemHealth {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
 
-        // API Gateway'den gelen response'u parse et
+        // Parse response from API Gateway
         if (data['services'] != null) {
           final servicesMap = data['services'] as Map<String, dynamic>;
 
@@ -53,22 +53,22 @@ class SystemHealth extends _$SystemHealth {
 
           return SystemHealthModel(services: services);
         } else {
-          // Beklenmeyen response formatı
+          // Unexpected response format
           return SystemHealthModel.error();
         }
       } else {
-        // API Gateway'e ulaşıldı ama hata döndü (500, 503, vs.)
+        // Reached API Gateway but returned error (500, 503, etc.)
         return SystemHealthModel.error();
       }
     } on TimeoutException {
-      // Timeout - API Gateway'e ulaşılamadı
+      // Timeout - Could not reach API Gateway
       return SystemHealthModel.error();
     } on http.ClientException {
-      // Connection refused - API Gateway çalışmıyor
+      // Connection refused - API Gateway not running
       return SystemHealthModel.error();
     } catch (e) {
-      // Diğer network hataları veya parsing hataları
-      // API Gateway'e ulaşılamadı
+      // Other network errors or parsing errors
+      // Could not reach API Gateway
       return SystemHealthModel.error();
     }
   }

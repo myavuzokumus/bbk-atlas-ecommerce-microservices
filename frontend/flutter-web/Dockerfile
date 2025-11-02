@@ -1,6 +1,12 @@
 # Stage 1: Build Flutter Web
 FROM ghcr.io/cirruslabs/flutter:stable AS build
 
+# Build arguments for environment variables
+ARG FULL_DOMAIN=atlas.your-domain.com
+ARG DOMAIN=your-domain.com
+ARG SUBDOMAIN_PREFIX=atlas
+ARG API_BASE_URL=https://atlas.your-domain.com
+
 WORKDIR /app
 
 # Copy pubspec files
@@ -12,9 +18,14 @@ RUN flutter pub get
 # Copy source code
 COPY . .
 
-# Enable web support and build
+# Enable web support and build with environment variables
 RUN flutter config --enable-web && \
-    flutter build web --release --verbose
+    flutter build web \
+      --dart-define=FULL_DOMAIN=${FULL_DOMAIN} \
+      --dart-define=DOMAIN=${DOMAIN} \
+      --dart-define=SUBDOMAIN_PREFIX=${SUBDOMAIN_PREFIX} \
+      --dart-define=API_BASE_URL=${API_BASE_URL} \
+      --release --verbose
 
 # Stage 2: Serve with Caddy
 FROM caddy:2-alpine

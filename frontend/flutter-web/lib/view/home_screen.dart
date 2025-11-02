@@ -84,8 +84,8 @@ class HomeScreen extends StatelessWidget {
     final features = [
       {
         'icon': '🛒',
-        'title': 'Alışveriş',
-        'description': 'Ürünleri görüntüle ve sepete ekle',
+        'title': 'Shopping',
+        'description': 'View products and add to cart',
         'isInternal': true,
       },
       {
@@ -103,19 +103,19 @@ class HomeScreen extends StatelessWidget {
       {
         'icon': '📊',
         'title': 'Grafana',
-        'description': 'Sistem metrikleri ve monitoring',
+        'description': 'System metrics and monitoring',
         'url': links[2]['url']!,
       },
       {
         'icon': '🐰',
         'title': 'RabbitMQ',
-        'description': 'Message queue yönetimi',
+        'description': 'Message queue management',
         'url': links[3]['url']!,
       },
       {
         'icon': '🗄️',
         'title': 'Couchbase',
-        'description': 'Veritabanı yönetimi',
+        'description': 'Database management',
         'url': links[4]['url']!,
       },
     ];

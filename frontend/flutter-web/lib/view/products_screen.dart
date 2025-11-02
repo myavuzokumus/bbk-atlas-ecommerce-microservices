@@ -34,7 +34,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
     } catch (e) {
       setState(() => _isLoading = false);
       if (mounted) {
-        _showMessage('Ürünler yüklenemedi: $e', isError: true);
+        _showMessage('Failed to load products: $e', isError: true);
       }
     }
   }
@@ -44,7 +44,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
       final cart = await _graphQLService.getCart();
       setState(() => _cartItems = cart);
     } catch (e) {
-      _showMessage('Sepet yüklenemedi: $e', isError: true);
+      _showMessage('Failed to load cart: $e', isError: true);
     }
   }
 
@@ -52,14 +52,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     try {
       final success = await _graphQLService.addToCart(productId);
       if (success) {
-        _showMessage('Ürün sepete eklendi!');
+        _showMessage('Product added to cart!');
         await _loadProducts(); // Stok güncellemesi için
         await _loadCart();
       } else {
-        _showMessage('Ürün sepete eklenemedi', isError: true);
+        _showMessage('Failed to add product to cart', isError: true);
       }
     } catch (e) {
-      _showMessage('Hata: $e', isError: true);
+      _showMessage('Error: $e', isError: true);
     }
   }
 
@@ -67,14 +67,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
     try {
       final success = await _graphQLService.removeFromCart(productId);
       if (success) {
-        _showMessage('Ürün sepetten çıkarıldı!');
+        _showMessage('Product removed from cart!');
         await _loadProducts(); // Stok güncellemesi için
         await _loadCart();
       } else {
-        _showMessage('Ürün sepetten çıkarılamadı', isError: true);
+        _showMessage('Failed to remove product from cart', isError: true);
       }
     } catch (e) {
-      _showMessage('Hata: $e', isError: true);
+      _showMessage('Error: $e', isError: true);
     }
   }
 
@@ -96,13 +96,13 @@ class _ProductsScreenState extends State<ProductsScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('🛒 Sepetim'),
+        title: const Text('🛒 My Cart'),
         content: SizedBox(
           width: 400,
           child: _cartItems.isEmpty
               ? const Padding(
                   padding: EdgeInsets.all(20),
-                  child: Text('Sepetiniz boş'),
+                  child: Text('Your cart is empty'),
                 )
               : ListView.builder(
                   shrinkWrap: true,
@@ -132,7 +132,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
-                'Toplam: ${_cartItems.fold<double>(0, (sum, item) => sum + (item.price * item.quantity)).toStringAsFixed(2)} TL',
+                'Total: ${_cartItems.fold<double>(0, (sum, item) => sum + (item.price * item.quantity)).toStringAsFixed(2)} TL',
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -141,7 +141,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
             ),
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Kapat'),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -152,7 +152,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Ürünler'),
+        title: const Text('Products'),
         actions: [
           IconButton(
             icon: Badge(
@@ -171,11 +171,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Ürün bulunamadı'),
+                      const Text('No products found'),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _loadProducts,
-                        child: const Text('Yenile'),
+                        child: const Text('Refresh'),
                       ),
                     ],
                   ),
@@ -229,7 +229,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Stok: ${product.stock}',
+                              'Stock: ${product.stock}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: product.stock > 0
@@ -246,7 +246,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                     : null,
                                 icon: const Icon(Icons.add_shopping_cart,
                                     size: 18),
-                                label: const Text('Sepete Ekle'),
+                                label: const Text('Add to Cart'),
                                 style: ElevatedButton.styleFrom(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 8),
