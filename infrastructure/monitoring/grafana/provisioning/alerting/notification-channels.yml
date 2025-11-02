@@ -7,7 +7,7 @@ contactPoints:
       - uid: default-email-receiver
         type: email
         settings:
-          addresses: support@sc-riber.games
+          addresses: ${ALERT_EMAIL_ADDRESS}
         disableResolveMessage: false
 
 policies:
