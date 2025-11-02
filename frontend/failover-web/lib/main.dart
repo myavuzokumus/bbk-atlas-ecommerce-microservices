@@ -10,7 +10,7 @@ class FailoverApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Atlas - Sistem Bakımda',
+      title: 'Atlas - System Maintenance',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
@@ -97,7 +97,7 @@ class MaintenancePage extends StatelessWidget {
 
   Widget _buildTitle() {
     return const Text(
-      '🔧 Sistem Bakımda',
+      '🔧 System Maintenance',
       style: TextStyle(
         fontSize: 42,
         fontWeight: FontWeight.bold,
@@ -109,7 +109,7 @@ class MaintenancePage extends StatelessWidget {
 
   Widget _buildDescription() {
     return const Text(
-      'Atlas E-ticaret platformu şu anda planlı bakım çalışması nedeniyle geçici olarak hizmet dışıdır. En kısa sürede hizmet vermeye devam edeceğiz.',
+      'Atlas E-commerce platform is temporarily unavailable due to scheduled maintenance. We will resume service as soon as possible.',
       style: TextStyle(
         fontSize: 18,
         color: Color(0xFF666666),
@@ -145,7 +145,7 @@ class MaintenancePage extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               const Text(
-                'Bakım Çalışması Devam Ediyor',
+                'Maintenance in Progress',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -156,7 +156,7 @@ class MaintenancePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Tahmini tamamlanma süresi: 2-4 saat',
+            'Estimated completion time: 2-4 hours',
             style: TextStyle(
               fontSize: 14,
               color: Color(0xFF666666),
@@ -177,7 +177,7 @@ class MaintenancePage extends StatelessWidget {
       child: Column(
         children: [
           const Text(
-            '📞 Acil Destek',
+            '📞 Emergency Support',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -186,7 +186,7 @@ class MaintenancePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Acil durumlar için aşağıdaki kanallardan bizimle iletişime geçebilirsiniz:',
+            'For urgent matters, you can contact us through the following channels:',
             style: TextStyle(
               fontSize: 14,
               color: Color(0xFF666666),
@@ -201,7 +201,7 @@ class MaintenancePage extends StatelessWidget {
             children: [
               _buildContactItem('📧', 'support@atlas.com'),
               _buildContactItem('📱', '+90 XXX XXX XX XX'),
-              _buildContactItem('💬', 'WhatsApp Destek'),
+              _buildContactItem('💬', 'WhatsApp Support'),
             ],
           ),
         ],
@@ -245,7 +245,7 @@ class MaintenancePage extends StatelessWidget {
     return Column(
       children: [
         const Text(
-          'Atlas E-ticaret Platformu',
+          'Atlas E-commerce Platform',
           style: TextStyle(
             fontSize: 16,
             color: Color(0xFF333333),
@@ -254,7 +254,7 @@ class MaintenancePage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Bu sayfa Cloudflare Pages üzerinden sunulmaktadır',
+          'This page is served via Cloudflare Pages',
           style: TextStyle(
             fontSize: 12,
             color: const Color(0xFF666666).withValues(alpha: 0.8),
@@ -268,7 +268,7 @@ class MaintenancePage extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Text(
-            '🔄 Otomatik yenileme: Her 5 dakikada bir',
+            '🔄 Auto refresh: Every 5 minutes',
             style: TextStyle(
               fontSize: 12,
               color: Color(0xFF667EEA),

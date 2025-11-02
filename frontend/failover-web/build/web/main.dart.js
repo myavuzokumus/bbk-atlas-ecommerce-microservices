@@ -18655,7 +18655,7 @@ return n}}
 A.a_W.prototype={
 $1(a){var s=A.ca().b
 s=s==null?null:s.canvasKitBaseUrl
-return(s==null?"https://www.gstatic.com/flutter-canvaskit/d2913632a4578ee4d0b8b1c4a69888c8a0672c4b/":s)+a},
+return(s==null?"https://www.gstatic.com/flutter-canvaskit/ddf47dd3ff96dbde6d9c614db0d7f019d7c7a2b7/":s)+a},
 $S:75}
 A.Jj.prototype={
 cp(a,b){var s,r=this.a
@@ -30352,12 +30352,12 @@ $S:7}
 A.VF.prototype={}
 A.y2.prototype={
 Z(a){var s=null
-return new A.qg(B.Bz,"Atlas - Sistem Bak\u0131mda",A.a2R(s,A.a4P(B.K,s,s,B.dm),!0),!1,s)}}
+return new A.qg(B.Bz,"Atlas - System Maintenance",A.a2R(s,A.a4P(B.K,s,s,B.dm),!0),!1,s)}}
 A.yW.prototype={
 Z(a){var s,r=null,q=A.lj(20),p=A.d([new A.eL(0,B.eD,B.m.l8(0.1),B.Ck,40)],t.xq),o=A.jA(B.yp,r,new A.cY(B.x0,r,r,A.lj(60),r,r,B.ap),r,r,B.f7,r),n=A.lj(12),m=new A.dr(B.x8,1,B.V,-1),l=t.nA
-n=A.jA(A.JN(A.d([A.a6R(A.d([A.jA(r,r,B.vi,12,r,r,12),B.Fp,B.Kn],l),B.oA,B.cC),B.hF,B.Kk],l),B.cC),r,new A.cY(B.wV,r,new A.cu(m,m,m,m),n,r,r,B.ap),r,r,B.f7,1/0)
+n=A.jA(A.JN(A.d([A.a6R(A.d([A.jA(r,r,B.vi,12,r,r,12),B.Fp,B.Kn],l),B.oA,B.cC),B.hF,B.Km],l),B.cC),r,new A.cY(B.wV,r,new A.cu(m,m,m,m),n,r,r,B.ap),r,r,B.f7,1/0)
 s=A.lj(12)
-return new A.ri(A.jA(A.a4I(new A.B2(B.y1,A.jA(A.JN(A.d([o,B.hG,B.Ki,B.u9,B.Ko,B.Fr,n,B.hG,A.jA(A.JN(A.d([B.Kl,B.hF,B.Kp,B.u9,new A.BP(B.uD,16,12,A.d([this.ro("\ud83d\udce7","support@atlas.com"),this.ro("\ud83d\udcf1","+90 XXX XXX XX XX"),this.ro("\ud83d\udcac","WhatsApp Destek")],l),r)],l),B.cC),r,new A.cY(B.x2,r,r,s,r,r,B.ap),r,r,B.f7,r),B.hG,A.JN(A.d([B.Km,B.Fs,A.a2M("Bu sayfa Cloudflare Pages \xfczerinden sunulmaktad\u0131r",A.mL(r,r,B.eY.l8(0.8),r,r,r,r,r,r,r,r,12,r,r,r,r,r,!0,r,r,r,r,r,r,r,r)),B.hF,A.jA(B.Kj,r,new A.cY(B.dm.l8(0.1),r,r,A.lj(20),r,r,B.ap),r,r,B.y0,r)],l),B.cC)],l),B.h2),B.vh,new A.cY(B.i,r,r,q,p,r,B.ap),r,r,B.y2,r),r),r,r),r,B.vj,r,r,r,r),r)},
+return new A.ri(A.jA(A.a4I(new A.B2(B.y1,A.jA(A.JN(A.d([o,B.hG,B.Kj,B.u9,B.Kl,B.Fr,n,B.hG,A.jA(A.JN(A.d([B.Ko,B.hF,B.Kk,B.u9,new A.BP(B.uD,16,12,A.d([this.ro("\ud83d\udce7","support@atlas.com"),this.ro("\ud83d\udcf1","+90 XXX XXX XX XX"),this.ro("\ud83d\udcac","WhatsApp Support")],l),r)],l),B.cC),r,new A.cY(B.x2,r,r,s,r,r,B.ap),r,r,B.f7,r),B.hG,A.JN(A.d([B.Kp,B.Fs,A.a2M("This page is served via Cloudflare Pages",A.mL(r,r,B.eY.l8(0.8),r,r,r,r,r,r,r,r,12,r,r,r,r,r,!0,r,r,r,r,r,r,r,r)),B.hF,A.jA(B.Ki,r,new A.cY(B.dm.l8(0.1),r,r,A.lj(20),r,r,B.ap),r,r,B.y0,r)],l),B.cC)],l),B.h2),B.vh,new A.cY(B.i,r,r,q,p,r,B.ap),r,r,B.y2,r),r),r,r),r,B.vj,r,r,r,r),r)},
 ro(a,b){var s=null,r=A.lj(25),q=A.d([new A.eL(0,B.eD,B.m.l8(0.05),B.Cj,8)],t.xq)
 return A.jA(A.a6R(A.d([A.a2M(a,B.I6),B.Fq,A.a2M(b,B.JZ)],t.nA),B.bE,B.h2),s,new A.cY(B.i,s,s,r,q,s,B.ap),s,s,B.y_,s)}}
 A.Vk.prototype={
@@ -58565,21 +58565,21 @@ B.J4=new A.i(!0,B.A,null,".AppleSystemUIFont",null,null,null,null,null,null,null
 B.Jn=new A.i(!0,B.m,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.e,null,null,null,"blackRedwoodCity labelMedium",null,null,null,null)
 B.Gp=new A.i(!0,B.m,null,".AppleSystemUIFont",null,null,null,null,null,null,null,null,null,null,null,null,null,B.e,null,null,null,"blackRedwoodCity labelSmall",null,null,null,null)
 B.Kh=new A.cn(B.I2,B.H5,B.I3,B.ID,B.GK,B.GR,B.Hp,B.Iq,B.HE,B.J8,B.Ge,B.GA,B.J4,B.Jn,B.Gp)
-B.JK=new A.i(!0,B.dh,null,null,null,null,42,B.b2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Ki=new A.ez("\ud83d\udd27 Sistem Bak\u0131mda",null,B.JK,B.bU,null)
 B.Ji=new A.i(!0,B.dm,null,null,null,null,12,B.E,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Kj=new A.ez("\ud83d\udd04 Otomatik yenileme: Her 5 dakikada bir",null,B.Ji,null,null)
+B.Ki=new A.ez("\ud83d\udd04 Auto refresh: Every 5 minutes",null,B.Ji,null,null)
+B.JK=new A.i(!0,B.dh,null,null,null,null,42,B.b2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.Kj=new A.ez("\ud83d\udd27 System Maintenance",null,B.JK,B.bU,null)
 B.uo=new A.i(!0,B.eY,null,null,null,null,14,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Kk=new A.ez("Tahmini tamamlanma s\xfcresi: 2-4 saat",null,B.uo,null,null)
-B.In=new A.i(!0,B.dh,null,null,null,null,20,B.b2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Kl=new A.ez("\ud83d\udcde Acil Destek",null,B.In,null,null)
-B.Jv=new A.i(!0,B.dh,null,null,null,null,16,B.fG,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Km=new A.ez("Atlas E-ticaret Platformu",null,B.Jv,null,null)
-B.H7=new A.i(!0,B.j3,null,null,null,null,16,B.fG,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Kn=new A.ez("Bak\u0131m \xc7al\u0131\u015fmas\u0131 Devam Ediyor",null,B.H7,null,null)
+B.Kk=new A.ez("For urgent matters, you can contact us through the following channels:",null,B.uo,B.bU,null)
 B.Gg=new A.i(!0,B.eY,null,null,null,null,18,null,null,null,null,null,1.5,null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Ko=new A.ez("Atlas E-ticaret platformu \u015fu anda planl\u0131 bak\u0131m \xe7al\u0131\u015fmas\u0131 nedeniyle ge\xe7ici olarak hizmet d\u0131\u015f\u0131d\u0131r. En k\u0131sa s\xfcrede hizmet vermeye devam edece\u011fiz.",null,B.Gg,B.bU,null)
-B.Kp=new A.ez("Acil durumlar i\xe7in a\u015fa\u011f\u0131daki kanallardan bizimle ileti\u015fime ge\xe7ebilirsiniz:",null,B.uo,B.bU,null)
+B.Kl=new A.ez("Atlas E-commerce platform is temporarily unavailable due to scheduled maintenance. We will resume service as soon as possible.",null,B.Gg,B.bU,null)
+B.Km=new A.ez("Estimated completion time: 2-4 hours",null,B.uo,null,null)
+B.H7=new A.i(!0,B.j3,null,null,null,null,16,B.fG,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.Kn=new A.ez("Maintenance in Progress",null,B.H7,null,null)
+B.In=new A.i(!0,B.dh,null,null,null,null,20,B.b2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.Ko=new A.ez("\ud83d\udcde Emergency Support",null,B.In,null,null)
+B.Jv=new A.i(!0,B.dh,null,null,null,null,16,B.fG,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
+B.Kp=new A.ez("Atlas E-commerce Platform",null,B.Jv,null,null)
 B.MD=new A.Wb(0,"system")
 B.Kq=new A.tb(null)
 B.up=new A.Bs(3,"decal")

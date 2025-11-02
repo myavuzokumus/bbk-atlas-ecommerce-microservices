@@ -1,11 +1,11 @@
 {
-    "name": "Atlas Failover",
-    "short_name": "Atlas Bakım",
+    "name": "atlas_failover",
+    "short_name": "atlas_failover",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#667EEA",
-    "theme_color": "#667EEA",
-    "description": "Atlas E-ticaret Platformu Bakım Sayfası",
+    "background_color": "#0175C2",
+    "theme_color": "#0175C2",
+    "description": "A new Flutter project.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
