@@ -5,8 +5,8 @@
   "product_version": "3.12.0",
   "users": [
     {
-      "name": "atlas",
-      "password": "atlas123",
+      "name": "admin",
+      "password": "admin123",
       "tags": [
         "administrator"
       ]
@@ -19,7 +19,7 @@
   ],
   "permissions": [
     {
-      "user": "atlas",
+      "user": "admin",
       "vhost": "/",
       "configure": ".*",
       "write": ".*",
