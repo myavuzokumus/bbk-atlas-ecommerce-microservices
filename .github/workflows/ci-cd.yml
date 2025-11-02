@@ -13,6 +13,8 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     strategy:
       matrix:
         service: [user-service, catalog-service, payment-service, api-gateway]
@@ -92,6 +94,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && vars.ENABLE_AUTO_DEPLOY == 'true'
+    permissions:
+      contents: read
+      actions: write  # For uploading artifacts
     
     steps:
     - uses: actions/checkout@v4
@@ -232,10 +237,31 @@ jobs:
 
   security-scan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write  # For uploading artifacts
+      security-events: write  # For uploading SARIF results
     steps:
     - uses: actions/checkout@v4
     
     - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        # Enable automatic updates for vulnerability database
+        skip-db-update: false
+        skip-java-db-update: false
+    
+    - name: Upload Trivy scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+    
+    - name: Run Trivy vulnerability scanner (table format for artifact)
       uses: aquasecurity/trivy-action@master
       with:
         scan-type: 'fs'
