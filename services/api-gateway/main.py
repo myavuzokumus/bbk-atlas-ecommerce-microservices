@@ -70,7 +70,7 @@ class RemoveFromCartResult:
 class Query:
     @strawberry.field
     async def products(self) -> List[Product]:
-        """Ürünleri listele (stok bilgisiyle)"""
+        """List products (with stock information)"""
         products = []
         async with httpx.AsyncClient() as client:
             for p in MOCK_PRODUCTS:
@@ -105,7 +105,7 @@ class Query:
     
     @strawberry.field
     async def cart(self, user_id: str = "user_1") -> Cart:
-        """Kullanıcının sepetini getir"""
+        """Get user's cart"""
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.get(
@@ -141,7 +141,7 @@ class Query:
 class Mutation:
     @strawberry.field
     async def add_to_cart(self, product_id: str, user_id: str = "user_1") -> AddToCartResult:
-        """Sepete ürün ekle"""
+        """Add product to cart"""
         product = next((p for p in MOCK_PRODUCTS if p["id"] == product_id), None)
         if not product:
             return AddToCartResult(success=False, message="Product not found")
@@ -157,16 +157,16 @@ class Mutation:
                 if response.status_code == 200:
                     data = response.json()
                     if data.get("success"):
-                        return AddToCartResult(success=True, message=f"{product['name']} sepete eklendi")
+                        return AddToCartResult(success=True, message=f"{product['name']} added to cart")
                 
-                return AddToCartResult(success=False, message="Sepete eklenemedi")
+                return AddToCartResult(success=False, message="Failed to add to cart")
         except Exception as e:
             logger.error(f"Add to cart error: {e}")
             return AddToCartResult(success=False, message=str(e))
     
     @strawberry.field
     async def remove_from_cart(self, product_id: str, user_id: str = "user_1") -> RemoveFromCartResult:
-        """Sepetten ürün çıkar"""
+        """Remove product from cart"""
         try:
             async with httpx.AsyncClient() as client:
                 response = await client.delete(
@@ -178,9 +178,9 @@ class Mutation:
                 if response.status_code == 200:
                     data = response.json()
                     if data.get("success"):
-                        return RemoveFromCartResult(success=True, message="Ürün sepetten çıkarıldı")
+                        return RemoveFromCartResult(success=True, message="Product removed from cart")
                 
-                return RemoveFromCartResult(success=False, message="Sepetten çıkarılamadı")
+                return RemoveFromCartResult(success=False, message="Failed to remove from cart")
         except Exception as e:
             logger.error(f"Remove from cart error: {e}")
             return RemoveFromCartResult(success=False, message=str(e))

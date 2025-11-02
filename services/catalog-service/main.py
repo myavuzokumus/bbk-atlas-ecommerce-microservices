@@ -24,18 +24,18 @@ stock_decreased_counter = Counter('stock_decreased_total', 'Total stock decrease
 stock_increased_counter = Counter('stock_increased_total', 'Total stock increased', ['product_id'])
 product_stock_gauge = Gauge('product_stock_current', 'Current product stock', ['product_id', 'product_name'])
 
-RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://atlas:atlas123@atlas-rabbitmq:5672/")
+RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://admin:admin123@atlas-rabbitmq:5672/")
 COUCHBASE_HOST = os.getenv("COUCHBASE_HOST", "couchbase://atlas-couchbase")
 COUCHBASE_USER = os.getenv("COUCHBASE_USERNAME", "admin")
 COUCHBASE_PASS = os.getenv("COUCHBASE_PASSWORD", "admin123")
 COUCHBASE_BUCKET = os.getenv("COUCHBASE_BUCKET", "atlas_catalog")
 
-# Couchbase bağlantısı
+# Couchbase connection
 cluster = None
 bucket = None
 collection = None
 
-# Mock ürün stok verisi (initial data)
+# Mock product stock data (initial data)
 INITIAL_PRODUCTS = {
     "1": {"name": "iPhone 15 Pro", "stock": 50, "price": 999.99},
     "2": {"name": "MacBook Pro 14", "stock": 25, "price": 1999.99},
@@ -53,14 +53,14 @@ def init_couchbase():
             auth = PasswordAuthenticator(COUCHBASE_USER, COUCHBASE_PASS)
             cluster = Cluster(COUCHBASE_HOST, ClusterOptions(auth))
             
-            # Cluster'ın hazır olmasını bekle
+            # Wait for cluster to be ready
             cluster.wait_until_ready(timeout=timedelta(seconds=10))
             
             bucket = cluster.bucket(COUCHBASE_BUCKET)
             collection = bucket.default_collection()
             logger.info(f"Couchbase connected to bucket: {COUCHBASE_BUCKET}")
             
-            # Initial data'yı yükle
+            # Load initial data
             for product_id, product_data in INITIAL_PRODUCTS.items():
                 try:
                     collection.get(f"product:{product_id}")
@@ -97,7 +97,7 @@ def consume_cart_events():
                     
                     logger.info(f"Received event: {event}")
                     
-                    # Couchbase'den ürünü al ve stok güncelle
+                    # Get product from Couchbase and update stock
                     if collection:
                         try:
                             product_key = f"product:{product_id}"
@@ -107,12 +107,12 @@ def consume_cart_events():
                             old_stock = product["stock"]
                             
                             if action == "remove_from_cart":
-                                # Stok geri ekle
+                                # Add stock back
                                 product["stock"] = old_stock + quantity
                                 logger.info(f"Stock INCREASED: {product_id} from {old_stock} to {product['stock']} (added {quantity})")
                                 stock_increased_counter.labels(product_id=product_id).inc(quantity)
                             else:
-                                # Stok düşür (add_to_cart)
+                                # Decrease stock (add_to_cart)
                                 product["stock"] = max(0, old_stock - quantity)
                                 logger.info(f"Stock DECREASED: {product_id} from {old_stock} to {product['stock']} (removed {quantity})")
                                 stock_decreased_counter.labels(product_id=product_id).inc(quantity)
@@ -140,7 +140,7 @@ def consume_cart_events():
             else:
                 logger.error(f"RabbitMQ connection failed after {max_retries} attempts")
 
-# RabbitMQ consumer'ı arka planda başlat
+# Start RabbitMQ consumer in background
 def start_consumer():
     consumer_thread = threading.Thread(target=consume_cart_events, daemon=True)
     consumer_thread.start()
@@ -156,7 +156,7 @@ async def health_check():
 
 @app.get("/api/catalog/stock/{product_id}")
 async def get_stock(product_id: str):
-    """Ürün stok bilgisini getir"""
+    """Get product stock information"""
     if collection:
         try:
             product_key = f"product:{product_id}"

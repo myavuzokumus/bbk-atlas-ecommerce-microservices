@@ -23,13 +23,13 @@ cart_add_counter = Counter('cart_items_added_total', 'Total items added to cart'
 cart_remove_counter = Counter('cart_items_removed_total', 'Total items removed from cart', ['product_id'])
 cart_size_gauge = Gauge('cart_size', 'Current cart size', ['user_id'])
 
-RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://atlas:atlas123@atlas-rabbitmq:5672/")
+RABBITMQ_URL = os.getenv("RABBITMQ_URL", "amqp://admin:admin123@atlas-rabbitmq:5672/")
 COUCHBASE_HOST = os.getenv("COUCHBASE_HOST", "couchbase://atlas-couchbase")
 COUCHBASE_USER = os.getenv("COUCHBASE_USERNAME", "admin")
 COUCHBASE_PASS = os.getenv("COUCHBASE_PASSWORD", "admin123")
 COUCHBASE_BUCKET = os.getenv("COUCHBASE_BUCKET", "atlas_users")
 
-# Couchbase bağlantısı
+# Couchbase connection
 cluster = None
 bucket = None
 collection = None
@@ -45,7 +45,7 @@ def init_couchbase():
             auth = PasswordAuthenticator(COUCHBASE_USER, COUCHBASE_PASS)
             cluster = Cluster(COUCHBASE_HOST, ClusterOptions(auth))
             
-            # Cluster'ın hazır olmasını bekle
+            # Wait for cluster to be ready
             cluster.wait_until_ready(timedelta(seconds=10))
             
             bucket = cluster.bucket(COUCHBASE_BUCKET)
@@ -103,12 +103,12 @@ async def health_check():
 
 @app.post("/api/user/cart/add")
 async def add_to_cart(product_id: str, user_id: str = "user_1", quantity: int = 1):
-    """Kullanıcının sepetine ürün ekle"""
+    """Add product to user's cart"""
     try:
-        # Mock sepet (Couchbase olmadan)
+        # Mock cart (without Couchbase)
         cart = {"user_id": user_id, "items": [{"product_id": product_id, "quantity": quantity}]}
         
-        # Couchbase'e kaydetmeyi dene (varsa)
+        # Try to save to Couchbase (if available)
         if collection:
             try:
                 cart_key = f"cart:{user_id}"
@@ -123,7 +123,7 @@ async def add_to_cart(product_id: str, user_id: str = "user_1", quantity: int = 
             except Exception as e:
                 logger.warning(f"Couchbase save failed, using mock: {e}")
         
-        # RabbitMQ'ya event gönder (catalog stok düşürsün)
+        # Send event to RabbitMQ (catalog should decrease stock)
         publish_to_rabbitmq(product_id, quantity)
         
         # Metrics
@@ -137,7 +137,7 @@ async def add_to_cart(product_id: str, user_id: str = "user_1", quantity: int = 
 
 @app.get("/api/user/cart/{user_id}")
 async def get_cart(user_id: str):
-    """Kullanıcının sepetini getir"""
+    """Get user's cart"""
     try:
         if collection:
             cart_key = f"cart:{user_id}"
@@ -153,7 +153,7 @@ async def get_cart(user_id: str):
 
 @app.delete("/api/user/cart/remove")
 async def remove_from_cart(product_id: str, user_id: str = "user_1"):
-    """Sepetten ürün sil ve stok geri ekle"""
+    """Remove product from cart and restore stock"""
     try:
         cart = {"user_id": user_id, "items": []}
         removed_quantity = 0
@@ -164,7 +164,7 @@ async def remove_from_cart(product_id: str, user_id: str = "user_1"):
                 result = collection.get(cart_key)
                 cart = result.content_as[dict]
                 
-                # Ürünü sepetten çıkar ve quantity'yi al
+                # Remove product from cart and get quantity
                 for item in cart["items"]:
                     if item["product_id"] == product_id:
                         removed_quantity = item.get("quantity", 1)
@@ -178,7 +178,7 @@ async def remove_from_cart(product_id: str, user_id: str = "user_1"):
         else:
             removed_quantity = 1
         
-        # RabbitMQ'ya stok geri ekleme event'i gönder
+        # Send stock restoration event to RabbitMQ
         publish_to_rabbitmq_remove(product_id, removed_quantity)
         
         # Metrics
@@ -191,7 +191,7 @@ async def remove_from_cart(product_id: str, user_id: str = "user_1"):
         return {"success": False, "error": str(e)}
 
 def publish_to_rabbitmq_remove(product_id: str, quantity: int):
-    """RabbitMQ'ya stok geri ekleme event'i gönder (retry ile)"""
+    """Send stock restoration event to RabbitMQ (with retry)"""
     max_retries = 3
     retry_delay = 2
     
