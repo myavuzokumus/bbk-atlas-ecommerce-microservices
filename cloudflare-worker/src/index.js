@@ -8,22 +8,25 @@ async function handleRequest(event) {
   const request = event.request;
   const url = new URL(request.url);
 
-  // Atlas API'ye istek gönder
+  // Send request to Atlas API
+  // Get domain information from environment variable or use default
+  const fullDomain = typeof FULL_DOMAIN !== 'undefined' ? FULL_DOMAIN : 'your-domain.com';
+  
   try {
-    const response = await fetch(`https://atlas.sc-riber.com${url.pathname}${url.search}`, {
+    const response = await fetch(`https://${fullDomain}${url.pathname}${url.search}`, {
       method: request.method,
       headers: request.headers,
       body: request.body
     });
 
-    // 500+ hata varsa failover-web göster
+    // Show failover-web if 500+ error
     if (response.status >= 500) {
       return getAssetFromKV(event);
     }
 
     return response;
   } catch (error) {
-    // Network hatası varsa failover-web göster
+    // Show failover-web if network error
     return getAssetFromKV(event);
   }
 }
